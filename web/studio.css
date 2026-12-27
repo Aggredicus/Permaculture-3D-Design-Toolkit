@@ -1,0 +1,34 @@
+*{box-sizing:border-box}
+:root{font:15px/1.45 system-ui,sans-serif;color:#173c33;background:#f3f2ea;--ink:#123c33;--paper:#fffef9;--line:#d6dbd0;--moss:#cced96}
+body{margin:0}header,.heading,.layers,.legend,.toggle,.buttons,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{background:var(--ink);color:white;padding:15px 4vw}
+header svg{width:40px;color:var(--moss)}.brand{font:26px/1 Georgia,serif;letter-spacing:-1px}.brand small{color:#d3decc;font-size:9px;margin-top:6px}
+small{display:block;color:#587163;font:700 10px/1.3 system-ui;letter-spacing:1.7px}
+.spacer{flex:1}button,input,select{border:1px solid var(--line);background:var(--paper);font:inherit;font-weight:550;color:inherit;border-radius:7px;padding:9px 12px;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer;font-size:13px}button:hover,select:hover{border-color:#789579;background:#e9efdc;color:var(--ink)}
+button:disabled{opacity:.55;cursor:wait}
+header button{background:transparent;border-color:#64867a}.accent{background:var(--moss);color:var(--ink);border-color:transparent}
+main{display:grid;grid-template-columns:minmax(0,1fr) 305px;gap:26px;margin:26px auto;padding:0 4vw;max-width:1580px}
+.heading{justify-content:space-between;margin:4px 0 12px}.heading>div:first-child{flex:1;min-width:150px}
+#title{display:block;width:100%;font:clamp(25px,3vw,43px)/1.25 Georgia,serif;letter-spacing:-1px;background:none;border:0;padding:2px 0}
+.toggle{gap:0;background:#e4e6db;border-radius:9px;padding:3px}.toggle button{border:0;background:none;padding:8px 12px}
+.toggle .active,.active,.dark{background:var(--ink);color:white}
+.layers{margin-bottom:12px}.layers label{font-size:12px}.layers select{padding:7px}#position,#scale{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums}
+.drawing{position:relative;background:#dce3d4;overflow:hidden;border-radius:12px;box-shadow:0 1px 3px #183e3722;display:grid;place-items:center}
+#map{width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+#view{width:100%;aspect-ratio:3/2;touch-action:none;cursor:grab}
+#compass{position:absolute;right:14px;top:14px;text-align:center;background:#fffef9dc;border-radius:30px;padding:9px;font:bold 13px/1.2 system-ui;pointer-events:none}
+#pad{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.legend{font-size:12px;margin-top:12px}#key{width:110px;border-radius:8px}
+#status{margin:13px 0;font-size:14px;min-height:24px}#status.error,#loginError,.warning{color:#923b1f}
+aside section{padding:18px;background:var(--paper);border-radius:12px;border:1px solid var(--line);margin-bottom:14px}
+.tools,#totals{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:13px 0}.tools button{text-align:left}
+.buttons{margin-top:14px;gap:6px}.buttons button{flex-grow:1}
+aside label,dialog label,.entry{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin:6px 0;gap:6px}
+input[type=number]{width:90px;padding:6px}
+#totals div{background:#f0f3eb;padding:10px;font-size:12px;border-radius:6px}strong{display:block;font:23px/1.25 Georgia,serif;font-variant-numeric:tabular-nums}
+#plants,footer,p{font-size:13px;color:#4c6457;overflow-wrap:anywhere}details{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}summary{font-weight:600}footer{justify-content:space-between;font-size:11px}a{color:inherit}
+dialog{border:0;padding:26px;border-radius:16px;background:var(--paper);color:var(--ink);width:min(420px,94vw);box-shadow:0 20px 80px #0d332844}
+dialog::backdrop{background:#092d26a8}h1{font:30px Georgia;margin:9px 0}dialog input:not([type=number]),dialog>button{display:block;width:100%;margin-top:9px}.entry button:first-child{flex:1;overflow-wrap:anywhere}#list{max-height:40vh;overflow:auto}
+@media(max-width:880px){main{grid-template-columns:100%;gap:4px;margin:15px auto}.tools{grid-template-columns:repeat(4,1fr)}header{gap:5px;padding:13px 3vw}header button,.tools button{padding:9px 7px;font-size:12px}.brand{font-size:21px}.brand small{display:none}header svg{width:28px}.layers{gap:6px}#position{display:none}#scale{font-size:10px}#key{width:70px}#totals{grid-template-columns:repeat(2,1fr)}aside section{padding:14px}.toggle button{padding:7px 9px}.layers select{max-width:135px}}
+@media(max-width:385px){header svg{display:none}.tools{grid-template-columns:repeat(2,1fr)}}
