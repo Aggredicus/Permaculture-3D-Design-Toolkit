@@ -22,3 +22,11 @@ class Analysis(unittest.TestCase):
         self.assertEqual(area[sinks].sum(), 36)
         self.assertEqual(area[2, 1], 36)
         self.assertEqual(np.unique(basin).tolist(), [7])
+
+    def test_F19_shadow(self):
+        g = Grid(np.zeros((5, 5)))
+        np.testing.assert_allclose(sunlight(g, 90, 30), .5)
+        ridge = g.z.copy()
+        ridge[:, 4] = 3
+        self.assertEqual(sunlight(g.with_heights(ridge), 90, 30)[2, 1], 0)
+        self.assertGreater(sunlight(g.with_heights(ridge), 270, 30)[2, 1], .49)

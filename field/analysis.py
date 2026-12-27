@@ -52,3 +52,28 @@ def drainage(g):
         basin[i] = basin[dest[i]]
     basin[~np.isfinite(g.z.ravel())] = -1
     return area.reshape(h, w), basin.reshape(h, w), downstream == index
+
+
+def sunlight(g, bearing, altitude):
+    """Direct beam cosine, terrain normal and ray occlusion. No sky diffusion."""
+    if not 0 <= bearing <= 360 or not 0 < altitude <= 90 or max(g.z.shape) > 512:
+        raise ValueError('invalid sun geometry or grid above 512 per side')
+    az, alt = np.deg2rad([bearing, altitude])
+    south, east = np.gradient(g.z, g.step)
+    dot = np.sin(alt) + np.cos(alt)*(south*np.cos(az) - east*np.sin(az))
+    light = np.maximum(dot, 0)/np.sqrt(1+east*east+south*south)
+    h, w = g.z.shape
+    prev = (0, 0)
+    for d in range(1, int(np.hypot(h, w)*2)+2):
+        dy, dx = round(-d*.5*np.cos(az)), round(d*.5*np.sin(az))
+        if prev == (dy, dx):
+            continue
+        if abs(dy) >= h or abs(dx) >= w:
+            break
+        prev = dy, dx
+        src = np.s_[max(0, -dy):min(h, h-dy), max(0, -dx):min(w, w-dx)]
+        dst = np.s_[max(0, dy):min(h, h+dy), max(0, dx):min(w, w+dx)]
+        blocked = g.z[dst] > g.z[src] + np.hypot(dx, dy)*g.step*np.tan(alt)
+        light[src][blocked] = 0
+        light[src][~np.isfinite(g.z[dst])] = np.nan
+    return light
