@@ -21,3 +21,11 @@ class Export(unittest.TestCase):
             np.testing.assert_equal(np.array(im), g.z)
             self.assertEqual(im.tag_v2[33922][3:5], (300000, 4700002))
             self.assertIn(32616, im.tag_v2[34735])
+
+    def test_F08_texture(self):
+        from zipfile import ZipFile
+        from io import BytesIO
+        with ZipFile(BytesIO(textured(Grid(np.zeros((2, 2))), np.ones((2, 2, 4), 'u1')))) as z:
+            self.assertEqual(len(z.namelist()), 3)
+            self.assertIn(b'vt 0.250000000 0.750000000', z.read('site.obj'))
+            self.assertIn(b'map_Kd site.png', z.read('site.mtl'))

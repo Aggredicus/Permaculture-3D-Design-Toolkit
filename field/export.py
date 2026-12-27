@@ -44,3 +44,21 @@ def geotiff(g, rgba=None):
     out = io.BytesIO()
     image.save(out, 'TIFF', tiffinfo=tags)
     return out.getvalue()
+
+
+def textured(g, rgba):
+    """Portable Wavefront archive with aligned texture."""
+    from PIL import Image
+    from zipfile import ZipFile, ZIP_DEFLATED
+    import io
+    if rgba.shape != (*g.z.shape, 4) or rgba.dtype != np.uint8:
+        raise ValueError('expected aligned RGBA')
+    buf = io.BytesIO()
+    with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
+        z.writestr('site.mtl', 'newmtl site\nKd 1 1 1\nmap_Kd site.png\n')
+        with z.open('site.obj', 'w') as f:
+            for row in obj(g, True):
+                f.write(row.encode())
+        with z.open('site.png', 'w') as f:
+            Image.fromarray(rgba).save(f, 'PNG')
+    return buf.getvalue()
