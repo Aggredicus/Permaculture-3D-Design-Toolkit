@@ -42,3 +42,17 @@ def fit(source, target, scale=True):
     r = factor * (u * signs) @ vt
     t = b.mean(0) - a.mean(0) @ r
     return r, t, np.linalg.norm(a @ r + t - b, axis=1)
+
+
+def cells(xyz, grid):
+    x, y, _ = np.asarray(xyz, float).T
+    rc = np.floor(np.stack((grid.north-y, x-grid.west))/grid.step+.5)
+    if not np.isfinite(rc).all() or (rc < 0).any() or (rc.T >= grid.z.shape).any():
+        raise ValueError('point outside grid')
+    return tuple(rc.astype(int))
+
+
+def surface(xyz, grid):
+    z = np.full(grid.z.shape, np.nan)
+    np.fmax.at(z, cells(xyz, grid), np.asarray(xyz)[:, 2])
+    return grid.with_heights(z)

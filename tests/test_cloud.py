@@ -25,3 +25,8 @@ class Cloud(unittest.TestCase):
         r, t, e = fit(a[:3], b[:3])
         np.testing.assert_allclose(a[3] @ r + t, b[3], rtol=0, atol=1e-7)
         self.assertLess(e.max(), 1e-7)
+
+    def test_F10_surface(self):
+        g = Grid(np.zeros((2, 2)))
+        z = surface([[0, 0, 1], [0, 0, 9], [1, -1, 2]], g).z
+        np.testing.assert_equal(z, [[9, np.nan], [np.nan, 2]])
