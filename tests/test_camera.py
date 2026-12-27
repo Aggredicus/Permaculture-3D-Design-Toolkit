@@ -1,0 +1,16 @@
+import unittest
+from field.camera import *
+
+
+class Camera(unittest.TestCase):
+    def test_F06_pose(self):
+        x = np.random.default_rng(7).uniform(size=(15, 3))
+        P = np.array([[100, 0, 20, 60], [0, 100, 20, 60], [0, 0, 1, 3.]])
+        uv, _ = project(P, x)
+        p, c, err = camera(x[:-1], uv[:-1])
+        np.testing.assert_allclose(c, [0, 0, -3], atol=1e-8)
+        np.testing.assert_allclose(project(p, x[-1])[0], uv[-1])
+        self.assertLess(err.max(), 1e-7)
+        x[:, 2] = 0
+        with self.assertRaises(ValueError):
+            camera(x, uv)
