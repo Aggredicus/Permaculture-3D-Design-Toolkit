@@ -141,8 +141,9 @@ def application(store, origin):
 if __name__ == '__main__':
     import uvicorn
     cli = argparse.ArgumentParser()
-    cli.add_argument('command', choices=['serve', 'issue', 'disable'])
+    cli.add_argument('command', choices=['serve', 'issue', 'disable', 'usage'])
     cli.add_argument('--owner')
+    cli.add_argument('--month')
     cli.add_argument('--slots', type=int, default=12)
     cli.add_argument('--seconds', type=int, default=600)
     cli.add_argument('--origin', default='http://127.0.0.1:8765')
@@ -155,6 +156,10 @@ if __name__ == '__main__':
         owner, key = store.issue(args.slots, args.seconds)
         print('Account', owner)
         print('Access key (shown once)', key)
+    elif args.command == 'usage':
+        if not args.month:
+            cli.error('supply --month YYYY-MM')
+        print(json.dumps(store.report(args.month), indent=2))
     elif args.command == 'disable':
         store.disable(args.owner)
     else:

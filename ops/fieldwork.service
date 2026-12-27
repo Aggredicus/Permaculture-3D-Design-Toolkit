@@ -1,0 +1,42 @@
+[Unit]
+Description=Fieldwork local garden design service
+After=network.target
+
+[Service]
+Type=simple
+User=fieldwork
+Group=fieldwork
+WorkingDirectory=/opt/fieldwork
+StateDirectory=fieldwork
+StateDirectoryMode=0700
+Environment=FIELD_DATA=/var/lib/fieldwork
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=OPENBLAS_NUM_THREADS=1
+ExecStart=/opt/fieldwork/.venv/bin/python -m field.server serve
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+CapabilityBoundingSet=
+AmbientCapabilities=
+IPAddressDeny=any
+IPAddressAllow=localhost
+MemoryMax=2G
+TasksMax=48
+CPUQuota=200%
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

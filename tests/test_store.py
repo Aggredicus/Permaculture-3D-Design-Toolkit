@@ -44,3 +44,14 @@ class Hosting(unittest.TestCase):
         self.s.settle(tickets[0], 0, 'ok')
         self.assertEqual(self.s.dashboard(self.a)['used_ms'], 213)
         self.assertEqual(self.s.dashboard(self.b)['used_ms'], 0)
+
+    def test_private_usage_report(self):
+        self.s.save(self.a, 'Secret project', b'private')
+        ticket = self.s.reserve(self.a, 'obj')
+        month = self.s.dashboard(self.a)['period']
+        self.s.settle(ticket, 83, 'failed')
+        rows = self.s.report(month)
+        self.assertNotIn('Secret project', str(rows))
+        self.assertNotIn(self.a, str(rows))
+        self.assertEqual(sum(r['failed_ms'] for r in rows), 83)
+        self.assertEqual(sum(r['jobs'] for r in self.s.report('2001-01')), 0)

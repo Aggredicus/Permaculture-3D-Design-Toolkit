@@ -128,3 +128,19 @@ class Store:
             if delete:
                 db.execute('DELETE FROM projects WHERE owner=? AND id=?', (a['id'], key))
             return row['data'], row['version']
+
+    def report(self, period):
+        """Reconcile local usage without reading project data or credentials."""
+        if not re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', period):
+            raise ValueError('expected YYYY-MM')
+        with self.transaction() as db:
+            rows = db.execute("""
+                SELECT a.id, a.enabled, a.quota AS current_quota_ms,
+                  count(j.id) AS jobs,
+                  coalesce(sum(CASE WHEN j.state='ok' THEN j.ms ELSE 0 END),0) AS success_ms,
+                  coalesce(sum(CASE WHEN j.state IN ('timeout','failed') THEN j.ms ELSE 0 END),0) AS failed_ms,
+                  coalesce(sum(CASE WHEN j.state='reserved' THEN j.ms ELSE 0 END),0) AS reserved_ms,
+                  (SELECT coalesce(sum(length(p.data)),0) FROM projects p WHERE p.owner=a.id) AS stored_now_bytes
+                FROM accounts a LEFT JOIN jobs j ON j.owner=a.id AND j.period=?
+                GROUP BY a.id ORDER BY a.id""", (period,))
+            return [dict(r) for r in rows]
