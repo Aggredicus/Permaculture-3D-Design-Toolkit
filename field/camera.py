@@ -41,3 +41,42 @@ def camera(world, pixels):
     if np.any(depth <= 0):
         raise ValueError('control behind camera')
     return P, np.linalg.solve(P[:, :3], -P[:, 3]), np.linalg.norm(reproj-u, axis=1)
+
+
+def stereo(left, right, focal_px, baseline_m, disparities=64, window=7):
+    """Rectified horizontal pair, centered principal point. XYZ in left camera frame."""
+    from scipy.ndimage import uniform_filter
+    a, b = np.asarray(left, float), np.asarray(right, float)
+    if a.ndim != 2 or a.shape != b.shape or a.size > 4_000_000 or not np.isfinite(a+b).all():
+        raise ValueError('need equal finite greyscale frames')
+    h, w = a.shape
+    if not (0 < focal_px and 0 < baseline_m and 2 <= disparities <= 256 and
+            3 <= window <= min(h, w) and window % 2 and np.isfinite(focal_px+baseline_m)):
+        raise ValueError('invalid stereo calibration or search range')
+    def match(a, b):
+        def mean(x):
+            return uniform_filter(x, window, mode='nearest')
+        av = mean(a)
+        var = np.maximum(0, mean(a*a)-av*av)
+        best, second = np.full(a.shape, -2.), np.full(a.shape, -2.)
+        out = np.zeros(a.shape, int)
+        for d in range(1, min(w-window+1, disparities+1)):
+            moved = np.roll(b, d, axis=1)
+            bv = mean(moved)
+            denom = np.sqrt(var*np.maximum(0, mean(moved*moved)-bv*bv))
+            corr = (mean(a*moved)-av*bv) / np.maximum(denom, 1e-10)
+            corr[:, :d+window//2] = -2
+            better = corr > best
+            second = np.where(better, best, np.maximum(corr, second))
+            out[better] = d
+            best = np.maximum(best, corr)
+        return np.where((best > .8) & (best-second > .04), out, 0)
+    d = match(a, b)
+    rev = match(b[:, ::-1], a[:, ::-1])[:, ::-1]
+    y, x = np.indices(a.shape)
+    m = (d > 0) & (rev[y, x-d] == d)
+    m &= (x < w-window//2) & (y >= window//2) & (y < h-window//2)
+    if m.sum() < max(12, .01*a.size):
+        raise ValueError('insufficient consistent stereo matches')
+    z = focal_px*baseline_m/d[m]
+    return np.column_stack(((x[m]-(w-1)/2)*z/focal_px, (y[m]-(h-1)/2)*z/focal_px, z)), m
