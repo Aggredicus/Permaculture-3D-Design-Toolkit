@@ -1,0 +1,5 @@
+# Development loop
+
+Read this and run `python3 plan.py`. Pick one ready row. Open only its module, test and immediate dependency interfaces. Use the failing assertion as the next prompt. Keep customer media, logs, generated outputs and full diffs out of prompts. Prefer one synthetic fixture reused across modules. Costs in plan.py are relative context estimates (1 small function, 2 module, 3 cross-system), not measured token counts. Re-score after measurements. Maximize downstream work unlocked per cost among ready items. Stay in the same module family when scores tie. Record a reason when overriding order.
+
+One feature per commit with its F-number, test and evidence. Run `python3 -m unittest discover -s tests -f` before each commit. Recheck the integrated browser, authorization boundaries and exports before release. Never infer survey accuracy from synthetic tests. Track limitations in STATUS.md. Do not advance from prototype to field-verified without independent checkpoints, error distributions, operator review and reproducible input provenance. No customer billing or public exposure until the release checks in SECURITY.md pass.

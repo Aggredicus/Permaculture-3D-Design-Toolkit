@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+.env*
+*.sqlite*
+var/
+data/
+*.las
+*.laz
+*.ply
+*.tif
+*.jpg
+*.mp4
