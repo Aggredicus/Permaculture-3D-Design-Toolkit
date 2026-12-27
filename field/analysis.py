@@ -26,3 +26,29 @@ def contours(g, step=1., base=0., max_lines=100000):
             if np.ptp(path, axis=0).max() > 1e-9:
                 result.append((float(level), path.tolist()))
     return result
+
+
+def drainage(g):
+    """D8 on observed ground. Flats and depressions terminate flow, no forced outlets."""
+    h, w = g.z.shape
+    index = np.arange(g.z.size).reshape(h, w)
+    z = np.pad(g.z, 1, constant_values=np.nan)
+    downstream = index.copy()
+    steep = np.zeros_like(g.z)
+    for dr, dc in ((-1,0), (-1,1), (0,1), (1,1), (1,0), (1,-1), (0,-1), (-1,-1)):
+        neighbor = z[1+dr:1+dr+h, 1+dc:1+dc+w]
+        drop = (g.z-neighbor)/np.hypot(dr, dc)
+        take = drop > steep
+        downstream[take] = index[take] + dr*w + dc
+        steep[take] = drop[take]
+    dest = downstream.ravel()
+    area = np.isfinite(g.z).astype(float).ravel() * g.step**2
+    basin = index.ravel().copy()
+    order = np.argsort(g.z.ravel())
+    for i in order[::-1]:
+        if dest[i] != i:
+            area[dest[i]] += area[i]
+    for i in order:
+        basin[i] = basin[dest[i]]
+    basin[~np.isfinite(g.z.ravel())] = -1
+    return area.reshape(h, w), basin.reshape(h, w), downstream == index

@@ -15,3 +15,10 @@ class Analysis(unittest.TestCase):
         path = dict(contours(g))[1.]
         np.testing.assert_allclose(sorted(path), [[8, 2], [8, 6]])
         self.assertEqual(len(contours(Grid([[0, 3], [3, 0]]), 2)), 2)
+
+    def test_F18_drainage(self):
+        g = Grid([[3, 2, 3], [2, 1, 2], [1, 0, 1]], 2)
+        area, basin, sinks = drainage(g)
+        self.assertEqual(area[sinks].sum(), 36)
+        self.assertEqual(area[2, 1], 36)
+        self.assertEqual(np.unique(basin).tolist(), [7])
