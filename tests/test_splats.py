@@ -13,3 +13,8 @@ class Splats(unittest.TestCase):
         self.assertGreater(image[17, 16, 0], image[20, 16, 0])
         with self.assertRaises(ValueError):
             render(b[:-1], np.eye(3, 4), 25)
+
+    def test_F12_seed(self):
+        data = generate([[0, 0, 2], [1, 0, 2]], np.array([[255, 0, 0], [0, 255, 0]], 'u1'))
+        self.assertEqual(len(data), 64)
+        self.assertGreater(render(data, np.eye(3, 4), 25, 64, 64)[32, 32, 0], 200)

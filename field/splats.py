@@ -41,3 +41,22 @@ def render(blob, camera, focal, width=800, height=600):
         patch = image[y0:y1, x0:x1]
         patch += alpha * (raw[i, 24:27]-patch)
     return image.round().astype('u1')
+
+
+def generate(xyz, rgb, opacity=.85):
+    """Initialize isotropic Gaussian scales from local point spacing, without training."""
+    from scipy.spatial import cKDTree
+    xyz = np.asarray(xyz, float)
+    rgb = np.asarray(rgb)
+    if xyz.shape != (len(xyz), 3) or not 2 <= len(xyz) <= 100000 or rgb.shape != xyz.shape:
+        raise ValueError('need 2 to 100000 colored points')
+    if not 0 < opacity <= 1 or rgb.dtype != np.uint8 or np.max(np.abs(xyz)) > 1e8:
+        raise ValueError('bad splat attributes')
+    dist, _ = cKDTree(xyz).query(xyz, k=min(5, len(xyz)))
+    sigma = np.maximum(1e-6, .65*np.median(dist[:, 1:], axis=1))
+    raw = np.empty((len(xyz), 32), 'u1')
+    raw[:, :12] = np.ascontiguousarray(xyz, '<f4').view('u1')
+    raw[:, 12:24] = np.repeat(sigma[:, None], 3, axis=1).astype('<f4').view('u1')
+    raw[:, 24:27] = rgb
+    raw[:, 27:] = [round(opacity*255), 255, 128, 128, 128]
+    return raw.tobytes()
