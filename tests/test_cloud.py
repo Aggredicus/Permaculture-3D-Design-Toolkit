@@ -1,0 +1,20 @@
+import unittest
+from field.cloud import *
+from field.grid import Grid
+
+
+class Cloud(unittest.TestCase):
+    def test_F04_las(self):
+        b = bytearray(247)
+        b[:4] = b'LASF'
+        b[24:26] = bytes([1, 2])
+        struct.pack_into('<HI', b, 94, 227, 227)
+        struct.pack_into('<BHI', b, 104, 0, 20, 1)
+        struct.pack_into('<6d', b, 131, .1, .1, .1, 40, 30, 20)
+        struct.pack_into('<3i', b, 227, 3, -2, 10)
+        b[242] = 34
+        xyz, c = read_las(b)
+        np.testing.assert_allclose(xyz, [[40.3, 29.8, 21]])
+        self.assertEqual(c[0], 2)
+        with self.assertRaises(ValueError):
+            read_las(b[:-1])
