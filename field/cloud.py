@@ -98,3 +98,15 @@ def las(xyz, labels, resolution=.001):
     data[:, 14] = 9
     data[:, 15] = c
     return bytes(header)+data.tobytes()
+
+
+def terrain(xyz, labels, grid):
+    ground = np.asarray(xyz)[np.asarray(labels) == 2]
+    if not len(ground):
+        raise ValueError('no classified ground')
+    r, c = cells(ground, grid)
+    total = np.zeros(grid.z.shape)
+    counts = np.zeros_like(total)
+    np.add.at(total, (r, c), ground[:, 2])
+    np.add.at(counts, (r, c), 1)
+    return grid.with_heights(np.divide(total, counts, out=np.full_like(total, np.nan), where=counts>0))

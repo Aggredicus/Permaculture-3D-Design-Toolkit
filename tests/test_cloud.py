@@ -44,3 +44,9 @@ class Cloud(unittest.TestCase):
         b, c = read_las(las(a, [1, 2]))
         np.testing.assert_allclose(a, b, atol=.00051)
         np.testing.assert_equal(c, [1, 2])
+
+    def test_F11_terrain(self):
+        g = Grid(np.zeros((2, 2)))
+        z = terrain([[0, 0, 3], [0, 0, 11], [0, 0, 1]], [2, 1, 2], g).z
+        self.assertEqual(z[0, 0], 2)
+        self.assertTrue(np.isnan(z[1, 1]))
