@@ -38,3 +38,9 @@ class Cloud(unittest.TestCase):
         labels = classify(p, g)
         self.assertEqual(labels[24], 1)
         self.assertEqual((labels == 2).sum(), 48)
+
+    def test_F34_round_trip(self):
+        a = [[-7, 1, 0], [10.3567, 2, 5]]
+        b, c = read_las(las(a, [1, 2]))
+        np.testing.assert_allclose(a, b, atol=.00051)
+        np.testing.assert_equal(c, [1, 2])

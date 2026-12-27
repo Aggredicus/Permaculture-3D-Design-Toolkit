@@ -72,3 +72,29 @@ def classify(xyz, grid, tolerance=.25, radius=2):
     for r in sorted({1, radius}):
         floor = grey_opening(floor, size=(2*r+1,)*2, mode='nearest')
     return np.where(z <= floor[idx]+tolerance, 2, 1)
+
+
+def las(xyz, labels, resolution=.001):
+    """LAS 1.2 format 0, single returns, local metres. CRS must travel separately."""
+    p = np.asarray(xyz, float)
+    c = np.asarray(labels)
+    if p.shape != (len(p), 3) or not 1 <= len(p) <= 2_000_000 or not np.isfinite(p).all():
+        raise ValueError('invalid point array')
+    if c.shape != (len(p),) or not np.isin(c, np.arange(32)).all() or not 1e-6 <= resolution <= 1:
+        raise ValueError('bad LAS class or precision')
+    origin = p.min(0)
+    raw = np.rint((p-origin)/resolution)
+    if raw.max() > np.iinfo(np.int32).max:
+        raise ValueError('LAS coordinate overflow')
+    header = bytearray(227)
+    header[:4] = b'LASF'
+    header[24:26] = bytes([1, 2])
+    header[58:67] = b'Field kit'
+    struct.pack_into('<HIIBHII', header, 94, 227, 227, 0, 0, 20, len(p), len(p))
+    struct.pack_into('<6d', header, 131, *([resolution]*3), *origin)
+    struct.pack_into('<6d', header, 179, *np.column_stack((origin+raw.max(0)*resolution, origin)).ravel())
+    data = np.zeros((len(p), 20), dtype='u1')
+    data[:, :12] = raw.astype('<i4').view('u1').reshape(-1, 12)
+    data[:, 14] = 9
+    data[:, 15] = c
+    return bytes(header)+data.tobytes()
