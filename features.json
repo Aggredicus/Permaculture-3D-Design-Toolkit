@@ -1,0 +1,318 @@
+[
+  {
+    "group": "Capture",
+    "name": "Drone photo reconstruction",
+    "after": [
+      6
+    ],
+    "cost": 3,
+    "gate": "Recover overlapping aerial views and check withheld ground points"
+  },
+  {
+    "group": "Capture",
+    "name": "Phone photo reconstruction",
+    "after": [
+      6
+    ],
+    "cost": 3,
+    "gate": "Recover overlapping handheld views and reject inadequate overlap"
+  },
+  {
+    "group": "Capture",
+    "name": "Video reconstruction",
+    "after": [
+      2
+    ],
+    "cost": 2,
+    "gate": "Extract bounded frames and reconstruct through the camera pipeline"
+  },
+  {
+    "group": "Capture",
+    "name": "LiDAR import",
+    "after": [
+      30
+    ],
+    "cost": 2,
+    "gate": "Read LAS coordinates, offsets and classes and reject damaged headers"
+  },
+  {
+    "group": "Capture",
+    "name": "Ground control / georeferencing",
+    "after": [
+      30
+    ],
+    "cost": 2,
+    "gate": "Fit controls and report independent checkpoint residuals in metres"
+  },
+  {
+    "group": "Capture",
+    "name": "Camera pose estimation",
+    "after": [
+      30
+    ],
+    "cost": 3,
+    "gate": "Recover camera transforms with reprojection diagnostics"
+  },
+  {
+    "group": "Outputs",
+    "name": "Dense point cloud",
+    "after": [
+      6
+    ],
+    "cost": 3,
+    "gate": "Reconstruct depth and compare to known distances and completeness"
+  },
+  {
+    "group": "Outputs",
+    "name": "Textured mesh",
+    "after": [
+      7
+    ],
+    "cost": 3,
+    "gate": "Recover textured faces with aligned UVs and inspect occlusions"
+  },
+  {
+    "group": "Outputs",
+    "name": "Orthophoto generation",
+    "after": [
+      5,
+      10
+    ],
+    "cost": 3,
+    "gate": "Project terrain into a camera and verify map pixel centers"
+  },
+  {
+    "group": "Outputs",
+    "name": "DSM generation",
+    "after": [
+      4
+    ],
+    "cost": 1,
+    "gate": "Keep highest observed cell surface and preserve missing data"
+  },
+  {
+    "group": "Outputs",
+    "name": "Bare-earth DTM generation",
+    "after": [
+      14
+    ],
+    "cost": 2,
+    "gate": "Grid ground returns without silently filling unseen ground"
+  },
+  {
+    "group": "Outputs",
+    "name": "Gaussian splat generation",
+    "after": [
+      7
+    ],
+    "cost": 3,
+    "gate": "Train from calibrated photos and check novel views on the target GPU"
+  },
+  {
+    "group": "Outputs",
+    "name": "Gaussian splat viewing",
+    "after": [
+      30
+    ],
+    "cost": 2,
+    "gate": "Render loaded splats with view dependent order and opacity"
+  },
+  {
+    "group": "Analysis",
+    "name": "Point cloud classification",
+    "after": [
+      4
+    ],
+    "cost": 2,
+    "gate": "Compare ground labels with held-out labelled returns"
+  },
+  {
+    "group": "Analysis",
+    "name": "Point cloud registration",
+    "after": [
+      5
+    ],
+    "cost": 2,
+    "gate": "Recover rigid transform and reject degenerate pairs"
+  },
+  {
+    "group": "Analysis",
+    "name": "Contours",
+    "after": [
+      30
+    ],
+    "cost": 2,
+    "gate": "Cross a known plane and resolve saddle topology"
+  },
+  {
+    "group": "Analysis",
+    "name": "Slope / aspect",
+    "after": [
+      30
+    ],
+    "cost": 1,
+    "gate": "Verify rise/run and compass direction including flats"
+  },
+  {
+    "group": "Analysis",
+    "name": "Watershed / flow accumulation",
+    "after": [
+      30
+    ],
+    "cost": 2,
+    "gate": "Conserve all upstream cells at outlets and document sinks"
+  },
+  {
+    "group": "Analysis",
+    "name": "Solar / shade analysis",
+    "after": [
+      17
+    ],
+    "cost": 2,
+    "gate": "Compare sun angles and ridge shadow on known examples"
+  },
+  {
+    "group": "Analysis",
+    "name": "Distance / area measurement",
+    "after": [
+      30
+    ],
+    "cost": 1,
+    "gate": "Check lengths and enclosed area with units"
+  },
+  {
+    "group": "Analysis",
+    "name": "Cut and fill",
+    "after": [
+      22
+    ],
+    "cost": 1,
+    "gate": "Integrate net volumes using the same footprint"
+  },
+  {
+    "group": "Design",
+    "name": "Terrain sculpting / grading",
+    "after": [
+      20
+    ],
+    "cost": 2,
+    "gate": "Edit only the requested footprint and restore base"
+  },
+  {
+    "group": "Design",
+    "name": "Swales / earthworks design",
+    "after": [
+      22
+    ],
+    "cost": 2,
+    "gate": "Check channel section, bank and volume changes"
+  },
+  {
+    "group": "Design",
+    "name": "Plant library / placement",
+    "after": [
+      20
+    ],
+    "cost": 1,
+    "gate": "Place species with canopy and spacing metadata"
+  },
+  {
+    "group": "Design",
+    "name": "Zones / sectors",
+    "after": [
+      20
+    ],
+    "cost": 1,
+    "gate": "Keep zones and directional sectors in project coordinates"
+  },
+  {
+    "group": "Design",
+    "name": "Irrigation design",
+    "after": [
+      20
+    ],
+    "cost": 2,
+    "gate": "Calculate line lengths, emitter demand and supply warnings"
+  },
+  {
+    "group": "Design",
+    "name": "3D walkthrough",
+    "after": [
+      30
+    ],
+    "cost": 3,
+    "gate": "Navigate real elevations with constrained eye height"
+  },
+  {
+    "group": "Design",
+    "name": "Planting / material schedules",
+    "after": [
+      24,
+      26
+    ],
+    "cost": 1,
+    "gate": "Reconcile item quantities against placed geometry"
+  },
+  {
+    "group": "Design",
+    "name": "Scaled plan / report",
+    "after": [
+      16,
+      28
+    ],
+    "cost": 2,
+    "gate": "Print known length at declared scale with a check bar"
+  },
+  {
+    "group": "Workflow",
+    "name": "Local processing",
+    "after": [
+      31
+    ],
+    "cost": 1,
+    "gate": "Process a bounded local fixture without external services"
+  },
+  {
+    "group": "Workflow",
+    "name": "Open-source core",
+    "after": [],
+    "cost": 1,
+    "gate": "Preserve existing AGPL text and publish reproducible source"
+  },
+  {
+    "group": "Workflow",
+    "name": "Scriptable / API",
+    "after": [
+      30
+    ],
+    "cost": 2,
+    "gate": "Run deterministic scripted analysis and enforce account isolation"
+  },
+  {
+    "group": "Workflow",
+    "name": "GIS raster export",
+    "after": [
+      30
+    ],
+    "cost": 2,
+    "gate": "Decode geotransform, nodata and elevations with independent reader"
+  },
+  {
+    "group": "Workflow",
+    "name": "LAS / LAZ export",
+    "after": [
+      4
+    ],
+    "cost": 1,
+    "gate": "Round-trip LAS coordinates and classifications"
+  },
+  {
+    "group": "Workflow",
+    "name": "Mesh export",
+    "after": [
+      30
+    ],
+    "cost": 1,
+    "gate": "Read mesh independently and check winding, units and bounds"
+  }
+]

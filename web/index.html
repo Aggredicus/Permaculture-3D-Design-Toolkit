@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldwork · Permaculture Works</title>
+<link rel="stylesheet" href="/studio.css">
+<link rel="icon" href="data:,">
+<header>
+  <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <path d="M20 37V14M20 29Q3 28 3 11Q20 11 20 29M20 23Q20 6 37 4Q37 22 20 23M11 20L20 29M20 23L29 13"/>
+  </svg>
+  <div class="brand">Fieldwork <small>PERMACULTURE WORKS</small></div>
+  <div class="spacer"></div>
+  <button id="projects">Projects</button><button id="save">Save</button>
+  <button class="accent" id="export">Export ↗</button>
+</header>
+<main>
+  <section class="sheet">
+    <div class="heading">
+      <div><small id="source">ILLUSTRATIVE SITE</small><input id="title" aria-label="Project title" maxlength="80" value="Orchard terrace"></div>
+      <div class="toggle"><button id="plan" class="active">Plan</button><button id="walk">Walk 3D</button></div>
+    </div>
+    <div class="layers">
+      <label>View <select id="layer"><option value="z">Elevation</option><option value="slope">Slope</option><option value="aspect">Aspect</option><option value="flow">Runoff area</option><option value="basin">Catchments</option><option value="sun">Direct sun</option><option value="change">Earthworks</option></select></label>
+      <label>Contours <select id="interval"><option value="0">Off</option><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option><option>5</option><option>10</option></select> m</label>
+      <span id="position"></span>
+    </div>
+    <div class="drawing">
+      <canvas id="map" width="1440" height="960" aria-label="Garden site plan"></canvas>
+      <canvas id="view" hidden aria-label="3D site walkthrough"></canvas>
+      <div id="compass">N<br>↑</div>
+      <div id="pad" hidden><button data-step="-1">Back</button><button data-turn="-.18">←</button><button data-step="1">Forward</button><button data-turn=".18">→</button></div>
+    </div>
+    <div class="legend"><span id="low"></span><canvas id="key" width="140" height="8"></canvas><span id="high"></span><span id="scale"></span></div>
+    <div id="status" role="status">Connect to the local service to begin.</div>
+  </section>
+  <aside>
+    <section>
+      <small>01 &nbsp; DESIGN</small>
+      <div class="tools" id="tools"></div>
+      <div id="params"></div>
+      <div class="buttons"><button id="undo">Undo</button><button id="clear">Cancel</button><button id="apply" class="dark">Apply</button></div>
+    </section>
+    <section>
+      <small>02 &nbsp; SITE TOTALS</small>
+      <div id="totals"></div>
+      <div id="plants"></div>
+      <details><summary>Sun and water</summary>
+        <label>Sun bearing °<input type="number" id="bearing" value="225"></label>
+        <label>Altitude °<input type="number" id="altitude" value="30"></label>
+        <label>Supply L/h<input type="number" id="supply" value="600"></label>
+        <button id="refresh">Recalculate</button>
+      </details>
+    </section>
+    <footer><span id="usage"></span><a href="https://github.com/Aggredicus/Permaculture-3D-Design-Toolkit/tree/feat/field-studio" target="_blank" rel="noopener noreferrer">AGPL source ↗</a></footer>
+  </aside>
+</main>
+<dialog id="connect">
+  <small>PERMACULTURE WORKS</small><h1>Open your workspace</h1>
+  <p>Enter the access key from your server operator. It stays in memory until you close or reload this page.</p>
+  <input type="password" autocomplete="off" id="token" placeholder="Access key" aria-label="Access key">
+  <button id="enter" class="dark">Connect</button><p id="loginError" role="alert"></p>
+</dialog>
+<dialog id="library">
+  <small>SERVER STORAGE</small><h1>Projects</h1><p id="accountNote"></p><div id="list"></div>
+  <div class="buttons"><button id="example">Example</button><button id="new">Clear example</button><button id="copy">Save copy</button></div>
+  <p>Import a version 1 project or a projected metric grid in project JSON.</p>
+  <input type="file" accept=".json" id="open">
+  <div class="buttons"><button data-close>Close</button><button id="logout">Disconnect</button></div>
+</dialog>
+<dialog id="downloads">
+  <small>DELIVERABLES</small><h1>Export site</h1>
+  <label>Plan scale 1 ∶ <input type="number" id="ratio" value="500"></label>
+  <button data-export="project">Project JSON</button><button data-export="svg">Scaled A4 plan · SVG</button>
+  <button data-export="obj">Terrain mesh · OBJ</button><button data-export="las">Grid points · LAS</button>
+  <button data-export="tif">Elevation · GeoTIFF</button>
+  <p>GeoTIFF requires a metric projected EPSG code. LAS contains the design grid. Use original observations for survey analysis.</p>
+  <button data-close>Close</button>
+</dialog>
+<script type="module" src="/studio.js"></script>
+</html>
