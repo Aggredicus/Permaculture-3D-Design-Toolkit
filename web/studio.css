@@ -32,3 +32,6 @@ dialog{border:0;padding:26px;border-radius:16px;background:var(--paper);color:va
 dialog::backdrop{background:#092d26a8}h1{font:30px Georgia;margin:9px 0}dialog input:not([type=number]),dialog>button{display:block;width:100%;margin-top:9px}.entry button:first-child{flex:1;overflow-wrap:anywhere}#list{max-height:40vh;overflow:auto}
 @media(max-width:880px){main{grid-template-columns:100%;gap:4px;margin:15px auto}.tools{grid-template-columns:repeat(4,1fr)}header{gap:5px;padding:13px 3vw}header button,.tools button{padding:9px 7px;font-size:12px}.brand{font-size:21px}.brand small{display:none}header svg{width:28px}.layers{gap:6px}#position{display:none}#scale{font-size:10px}#key{width:70px}#totals{grid-template-columns:repeat(2,1fr)}aside section{padding:14px}.toggle button{padding:7px 9px}.layers select{max-width:135px}}
 @media(max-width:385px){header svg{display:none}.tools{grid-template-columns:repeat(2,1fr)}}
+
+[hidden]{display:none!important}
+#map{max-height:78vh;object-fit:contain;width:auto;max-width:100%}

@@ -34,3 +34,19 @@ class Api(unittest.TestCase):
                 self.assertEqual(c.delete(edit, headers={'If-Match':'"2"'}).status_code, 204)
                 store.disable(owner)
                 self.assertEqual(c.get(path).status_code, 401)
+
+    def test_budget_never_blocks_project_recovery(self):
+        with TemporaryDirectory() as tmp:
+            store = Store(Path(tmp)/'test')
+            owner, key = store.issue(1, 8)
+            url = 'http://127.0.0.1:8765'
+            with TestClient(application(store, url), base_url=url) as c:
+                c.headers['Authorization'] = 'Bearer '+key
+                inputs = dict(title='Stored', version=1)
+                project = c.post('/api/projects', json=inputs).json()
+                job = store.reserve(key, 'json')
+                store.settle(job, 8000, 'timeout')
+                self.assertEqual(c.post('/api/run/json', json=inputs).status_code, 429)
+                self.assertEqual(c.get('/api/projects/'+project['id']).json(), inputs)
+                self.assertEqual(c.get('/studio.js').status_code, 200)
+                self.assertIn("default-src 'none'", c.get('/').headers['content-security-policy'])

@@ -27,7 +27,11 @@ async function request(path,method='GET',data,revision){
   if(data)headers['Content-Type']='application/json'
   if(revision)headers['If-Match']='"'+revision+'"'
   const r=await fetch('/api/'+path,{method,headers,body:data?JSON.stringify(data):undefined,redirect:'error'})
-  if(!r.ok)throw Error(messages[r.status] || 'Server request failed ('+r.status+').')
+  if(!r.ok){
+    const error=Error(messages[r.status] || 'Server request failed ('+r.status+').')
+    error.code=r.status
+    throw error
+  }
   return r
 }
 async function sync(){
@@ -48,7 +52,12 @@ async function sync(){
       if(saved?.id===p.id){saved=null;dirty=true}
       await sync()
     })
-    row.append(load,del);$('list').append(row)
+    const get=el('button','JSON')
+    get.onclick=action(async()=>{
+      const file=await (await request('projects/'+p.id)).blob()
+      download(file,'json')
+    })
+    row.append(load,get,del);$('list').append(row)
   }
 }
 const map=$('map'), c=map.getContext('2d')
@@ -171,6 +180,7 @@ async function openSite(p,revision=null){
   saved=revision;dirty=false
   $('title').value=p.title;$('source').textContent=p.grid?'IMPORTED GRID':'ILLUSTRATIVE SITE'
   for(const id of ['bearing','altitude','supply','interval'])$(id).value=p[id]
+  if(!$('interval').value)$('interval').append(new Option(p.interval,p.interval,true,true))
   $('ratio').value=p.scale
   select('distance')
   document.querySelectorAll('dialog[open]').forEach(d=>d.close())
@@ -180,7 +190,16 @@ $('connect').showModal()
 $('connect').oncancel=e=>e.preventDefault()
 $('enter').onclick=action(async()=>{
   token=$('token').value.trim();$('token').value=''
-  await sync();await example()
+  await sync()
+  try{await example()}
+  catch(err){
+    if(err.code!==429)throw err
+    $('connect').close()
+    $('library').showModal()
+    $('accountNote').textContent='Compute limit reached. You can still download a saved project using JSON.'
+    $('library').oncancel=e=>e.preventDefault()
+    for(const n of $('library').querySelectorAll('[data-close], #open, #new, #example, #copy'))n.hidden=true
+  }
 })
 $('token').onkeydown=e=>{if(e.key==='Enter')$('enter').click()}
 $('title').oninput=()=>{project.title=$('title').value;dirty=true}
@@ -248,11 +267,18 @@ document.querySelectorAll('[data-export]').forEach(b=>b.onclick=action(async()=>
   const fmt=b.dataset.export
   $('downloads').close()
   const p={...project,scale:+$('ratio').value}
+  if(p.scale<10||p.scale>100000)throw Error('Choose a scale denominator from 10 to 100000.')
   const file=fmt==='project'?new Blob([JSON.stringify(p)]):await (await request('run/'+fmt,'POST',p)).blob()
-  const link=el('a','');link.href=URL.createObjectURL(file);link.download='site.'+(fmt==='project'?'json':fmt)
-  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+  download(file,fmt==='project'?'json':fmt)
   status('Export created.');await sync()
 }))
+function download(file,extension){
+  const link=el('a','')
+  link.href=URL.createObjectURL(file)
+  link.download='site.'+extension
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
 function stopWalk(){
   walk?.dispose();walk=null
   $('view').hidden=$('pad').hidden=true;map.hidden=$('compass').hidden=false
