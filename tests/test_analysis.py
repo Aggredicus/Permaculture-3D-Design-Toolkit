@@ -9,3 +9,9 @@ class Analysis(unittest.TestCase):
         np.testing.assert_allclose(s, 45)
         np.testing.assert_allclose(a, 270)
         self.assertTrue(np.isnan(slope(Grid(np.ones((2, 2))))[1]).all())
+
+    def test_F16_lines(self):
+        g = Grid([[0, 2], [0, 2]], 4, 6, 6)
+        path = dict(contours(g))[1.]
+        np.testing.assert_allclose(sorted(path), [[8, 2], [8, 6]])
+        self.assertEqual(len(contours(Grid([[0, 3], [3, 0]]), 2)), 2)
