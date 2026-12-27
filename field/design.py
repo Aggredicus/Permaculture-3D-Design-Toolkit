@@ -101,3 +101,20 @@ def schedule(plants, runs):
     from collections import Counter
     return dict(plants=dict(Counter(p['name'] for p in plants)),
                 **{k: sum(r[k] for r in runs) for k in ('pipe_m', 'emitters', 'demand_lph')})
+
+
+def swale(g, points, width, depth, bank=0.):
+    """Parabolic ditch with optional symmetric spoil banks. Does not force a level invert."""
+    p = line(points)
+    if not (width >= 2*g.step and width <= 10000 and 0 < depth <= 50 and 0 <= bank <= 50):
+        raise ValueError('check width (at least two cells), depth and bank')
+    x, y = g.xy()
+    distance = np.full_like(x, np.inf)
+    for a, b in zip(p, p[1:]):
+        vx, vy = b-a
+        if not (vx or vy):
+            raise ValueError('zero-length segment')
+        t = np.clip(((x-a[0])*vx+(y-a[1])*vy)/(vx*vx+vy*vy), 0, 1)
+        distance = np.minimum(distance, np.hypot(x-a[0]-t*vx, y-a[1]-t*vy))
+    u = 2*distance/width
+    return g.with_heights(g.z - depth*np.maximum(0, 1-u*u) + bank*np.maximum(0, 1-(2*u-3)**2))

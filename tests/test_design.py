@@ -41,3 +41,10 @@ class Design(unittest.TestCase):
         a = irrigation([[0, 0], [1, 0]], .5, 2, 20)
         s = schedule([plant('Apple', [0, 0])]*2, [a, a])
         self.assertEqual(s, dict(plants={'Apple': 2}, pipe_m=2, emitters=6, demand_lph=12))
+
+    def test_F23_section(self):
+        from field.grid import Grid
+        g = Grid(np.zeros((11, 11)))
+        b = swale(g, [[0, -5], [10, -5]], 4, .5, .2)
+        np.testing.assert_allclose(b.z[5:10, 5], [-.5, -.375, 0, .2, 0])
+        self.assertGreater(volumes(g, b)['fill_m3'], 0)
