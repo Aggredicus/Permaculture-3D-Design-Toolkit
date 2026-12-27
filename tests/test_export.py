@@ -12,3 +12,12 @@ class Export(unittest.TestCase):
         for f in faces:
             a, b, c = xyz[np.array(f, int)-1]
             self.assertGreater(np.cross(b-a, c-a)[2], 0)
+
+    def test_F33_geotiff(self):
+        from PIL import Image
+        import io
+        g = Grid([[2, 3], [np.nan, 4]], 2, 300001, 4700001, 32616)
+        with Image.open(io.BytesIO(geotiff(g))) as im:
+            np.testing.assert_equal(np.array(im), g.z)
+            self.assertEqual(im.tag_v2[33922][3:5], (300000, 4700002))
+            self.assertIn(32616, im.tag_v2[34735])
