@@ -110,3 +110,11 @@ def terrain(xyz, labels, grid):
     np.add.at(total, (r, c), ground[:, 2])
     np.add.at(counts, (r, c), 1)
     return grid.with_heights(np.divide(total, counts, out=np.full_like(total, np.nan), where=counts>0))
+
+
+def register(xyz, source, target, max_rmse):
+    r, t, errors = fit(source, target, scale=False)
+    rmse = float(np.sqrt(np.mean(errors**2)))
+    if not rmse <= max_rmse:
+        raise ValueError('control error exceeds tolerance')
+    return np.asarray(xyz) @ r + t, rmse

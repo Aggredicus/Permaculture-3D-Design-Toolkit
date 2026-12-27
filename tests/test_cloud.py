@@ -50,3 +50,13 @@ class Cloud(unittest.TestCase):
         z = terrain([[0, 0, 3], [0, 0, 11], [0, 0, 1]], [2, 1, 2], g).z
         self.assertEqual(z[0, 0], 2)
         self.assertTrue(np.isnan(z[1, 1]))
+
+    def test_F15_register(self):
+        a = np.vstack((np.eye(3), [0, 0, 0]))
+        b = a[:, [1, 2, 0]] + 3
+        p, _ = register(a, a, b, .001)
+        np.testing.assert_allclose(p, b)
+        with self.assertRaises(ValueError):
+            register(a, a, b*2, .001)
+        with self.assertRaises(ValueError):
+            fit(a*0, b)
