@@ -80,3 +80,10 @@ def stereo(left, right, focal_px, baseline_m, disparities=64, window=7):
         raise ValueError('insufficient consistent stereo matches')
     z = focal_px*baseline_m/d[m]
     return np.column_stack(((x[m]-(w-1)/2)*z/focal_px, (y[m]-(h-1)/2)*z/focal_px, z)), m
+
+
+def aerial(left, right, focal_px, baseline_m, east, north, elevation, disparities=64):
+    """Rectified nadir pair. Left camera looks down, image up north, baseline east."""
+    from .capture import pair
+    xyz, colors = pair(left, right, focal_px, baseline_m, disparities)
+    return xyz*[1, -1, -1] + [east, north, elevation], colors

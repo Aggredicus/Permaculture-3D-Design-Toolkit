@@ -30,3 +30,10 @@ class Capture(unittest.TestCase):
         p, _ = pair(a, b, 200, .1, 10)
         self.assertGreater(len(p), 5000)
         self.assertAlmostEqual(float(np.median(p[:, 2])), 5.)
+
+    def test_F01_nadir(self):
+        from field.camera import aerial
+        a, b, _ = photos(self.root)
+        p, _ = aerial(a, b, 200, .1, 500000, 4700000, 210, 12)
+        np.testing.assert_allclose(p[:, 2], 205)
+        self.assertGreater(p[0, 1], 4700000)
