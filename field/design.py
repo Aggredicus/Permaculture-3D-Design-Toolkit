@@ -27,3 +27,15 @@ def grade(g, center, radius, delta, target=None):
     t = np.minimum(1, np.hypot(x-center[0], y-center[1]) / radius)
     change = delta if target is None else target - g.z
     return g.with_heights(g.z + change * (.5 + .5*np.cos(np.pi*t)))
+
+
+def volumes(before, after):
+    keys = ('step', 'north', 'west', 'epsg')
+    if before.z.shape != after.z.shape or any(getattr(before, k) != getattr(after, k) for k in keys):
+        raise ValueError('unaligned grids')
+    d = (after.z - before.z) * before.step**2
+    d = d[np.isfinite(d)]
+    if not d.size:
+        raise ValueError('no common footprint')
+    return dict(cut_m3=float(-d[d < 0].sum()), fill_m3=float(d[d > 0].sum()),
+                net_m3=float(d.sum()), coverage_m2=d.size*before.step**2)

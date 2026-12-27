@@ -14,3 +14,9 @@ class Design(unittest.TestCase):
         self.assertEqual(result.z[2, 2], 1)
         self.assertEqual(result.z[0, 2], 0)
         self.assertEqual(g.z.sum(), 0)
+
+    def test_F21_balance(self):
+        from field.grid import Grid
+        g = Grid(np.zeros((2, 2)), 2)
+        self.assertEqual(volumes(g, g.with_heights([[-2, 1], [0, np.nan]])),
+                         dict(cut_m3=8, fill_m3=4, net_m3=-4, coverage_m2=12))
