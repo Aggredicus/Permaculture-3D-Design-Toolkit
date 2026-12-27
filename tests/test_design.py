@@ -36,3 +36,8 @@ class Design(unittest.TestCase):
         line = irrigation([[0, 0], [3, 4]], .5, 2, 20)
         self.assertEqual(line['demand_lph'], 22)
         self.assertTrue(line['over_capacity'])
+
+    def test_F28_totals(self):
+        a = irrigation([[0, 0], [1, 0]], .5, 2, 20)
+        s = schedule([plant('Apple', [0, 0])]*2, [a, a])
+        self.assertEqual(s, dict(plants={'Apple': 2}, pipe_m=2, emitters=6, demand_lph=12))

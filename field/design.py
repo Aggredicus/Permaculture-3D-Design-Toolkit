@@ -95,3 +95,9 @@ def irrigation(points, spacing_m, emitter_lph, supply_lph):
     count = int(np.floor(length/spacing_m)) + 1
     return dict(pipe_m=length, emitters=count, demand_lph=count*emitter_lph,
                 over_capacity=count*emitter_lph > supply_lph)
+
+
+def schedule(plants, runs):
+    from collections import Counter
+    return dict(plants=dict(Counter(p['name'] for p in plants)),
+                **{k: sum(r[k] for r in runs) for k in ('pipe_m', 'emitters', 'demand_lph')})
