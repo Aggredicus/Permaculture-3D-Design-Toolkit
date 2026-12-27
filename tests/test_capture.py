@@ -20,3 +20,13 @@ class Capture(unittest.TestCase):
         np.testing.assert_allclose(p[:, 2], 5)
         with self.assertRaises(ValueError):
             pair(a, a, 200, .1, 12)
+
+    @unittest.skipUnless(shutil.which('ffmpeg'), 'optional FFmpeg')
+    def test_F03_video(self):
+        clip = self.root/'a.mkv'
+        subprocess.run(['ffmpeg', '-v', 'error', '-framerate', '2', '-i', str(self.root/'%d.png'),
+                        '-c:v', 'ffv1', str(clip)], check=True)
+        a, b, _ = video(clip, self.root/'frames')
+        p, _ = pair(a, b, 200, .1, 10)
+        self.assertGreater(len(p), 5000)
+        self.assertAlmostEqual(float(np.median(p[:, 2])), 5.)

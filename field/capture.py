@@ -36,9 +36,19 @@ def colmap(folder, output):
         raise ValueError('no dense COLMAP result')
 
 
+def video(source, dest):
+    """Extract up to 120 frames from operator-provided video. No network protocols."""
+    dest.mkdir()
+    subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-protocol_whitelist', 'file',
+                    '-i', str(source.resolve()), '-an', '-vf', 'fps=2,scale=min(1920\\,iw):-2',
+                    '-frames:v', '120', '-q:v', '2', str(dest/'%05d.jpg')],
+                   check=True, timeout=180)
+    return photos(dest)
+
+
 def main():
     cli = argparse.ArgumentParser()
-    cli.add_argument('job', choices=['pair', 'photos'])
+    cli.add_argument('job', choices=['pair', 'photos', 'video'])
     cli.add_argument('source', type=Path)
     cli.add_argument('output', type=Path)
     cli.add_argument('--right', type=Path)
@@ -52,6 +62,10 @@ def main():
         xyz, rgb = pair(args.source, args.right, args.focal_px, args.baseline_m)
         with dest.open('xb') as f:
             np.savez(f, xyz=xyz, rgb=rgb)
+    elif args.job == 'video':
+        frames = dest.with_name(dest.name+'-frames')
+        video(args.source, frames)
+        colmap(frames, dest)
     else:
         colmap(args.source, dest)
 
