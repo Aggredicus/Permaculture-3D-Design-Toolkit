@@ -87,3 +87,19 @@ def aerial(left, right, focal_px, baseline_m, east, north, elevation, disparitie
     from .capture import pair
     xyz, colors = pair(left, right, focal_px, baseline_m, disparities)
     return xyz*[1, -1, -1] + [east, north, elevation], colors
+
+
+def ortho(g, P, image):
+    """Inverse-map a single undistorted image onto a DSM. No hidden-surface recovery."""
+    from scipy.ndimage import map_coordinates
+    image = np.asarray(image)
+    if image.ndim != 3 or image.shape[2] != 3 or image.dtype != np.uint8:
+        raise ValueError('need RGB8 pixels')
+    uv, depth = project(P, np.stack((*g.xy(), g.z), axis=-1))
+    u, v = uv[..., 0], uv[..., 1]
+    mask = (depth > 0) & (u >= 0) & (v >= 0) & (u <= image.shape[1]-1) & (v <= image.shape[0]-1)
+    rgba = np.zeros((*g.z.shape, 4), dtype='u1')
+    for i in range(3):
+        rgba[..., i][mask] = map_coordinates(image[..., i], [v[mask], u[mask]], order=1)
+    rgba[..., 3][mask] = 255
+    return rgba

@@ -22,3 +22,12 @@ class Camera(unittest.TestCase):
         np.testing.assert_allclose(p[:, 2], 4)
         with self.assertRaises(ValueError):
             stereo(a, a*0, 100, .2, 12)
+
+    def test_F09_ortho(self):
+        from field.grid import Grid
+        g = Grid([[0, 0, 0], [0, 1, np.nan]])
+        P = np.array([[2, 0, 0, 0], [0, -2, 0, 0], [0, 0, -1, 2.]])
+        image = np.arange(27, dtype='u1').reshape(3, 3, 3)
+        result = ortho(g, P, image)
+        np.testing.assert_equal(result[1, 1, :3], image[2, 2])
+        self.assertEqual(result[1, 2, 3], 0)
