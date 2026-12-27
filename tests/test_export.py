@@ -29,3 +29,15 @@ class Export(unittest.TestCase):
             self.assertEqual(len(z.namelist()), 3)
             self.assertIn(b'vt 0.250000000 0.750000000', z.read('site.obj'))
             self.assertIn(b'map_Kd site.png', z.read('site.mtl'))
+
+    def test_F29_scale(self):
+        from field.report import plan_svg
+        from field.design import schedule
+        from xml.etree.ElementTree import fromstring
+        g = Grid([[0, 1], [0, 1]], 10)
+        page = fromstring(plan_svg(g, [], schedule([], []), 200))
+        self.assertEqual(page.attrib['width'], '297mm')
+        self.assertIn('scale(5.0)', page[2].attrib['transform'])
+        self.assertEqual(float(page[2][0].attrib['width'])*5, 50)
+        with self.assertRaises(ValueError):
+            plan_svg(g, [], schedule([], []), 20)
