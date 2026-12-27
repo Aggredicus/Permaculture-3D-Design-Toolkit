@@ -37,3 +37,27 @@ class Capture(unittest.TestCase):
         p, _ = aerial(a, b, 200, .1, 500000, 4700000, 210, 12)
         np.testing.assert_allclose(p[:, 2], 205)
         self.assertGreater(p[0, 1], 4700000)
+
+    def test_local_splat_pipeline(self):
+        from field.scene import main
+        from unittest.mock import patch
+        a, b, _ = photos(self.root)
+        p, rgb = pair(a, b, 200, .1, 12)
+        source = self.root/'camera.npz'
+        data = self.root/'view.splat'
+        out = self.root/'preview.png'
+        np.savez(source, xyz=p[::25], rgb=rgb[::25])
+        with patch('sys.argv', ['scene', 'seed', str(source), str(data)]):
+            main()
+        with patch('sys.argv', ['scene', 'preview', str(data), str(out)]):
+            main()
+        with Image.open(out) as image:
+            self.assertGreater(np.array(image).max(), 0)
+
+    def test_training_fails_closed(self):
+        from field.scene import train
+        from unittest.mock import patch
+        with patch('field.scene.subprocess.run') as run:
+            with self.assertRaises(ValueError):
+                train(self.root, self.root/'models')
+            self.assertEqual(run.call_count, 1)
