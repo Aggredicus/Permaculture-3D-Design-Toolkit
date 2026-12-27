@@ -25,3 +25,9 @@ class Design(unittest.TestCase):
         a = plant('Apple', [0, 0])
         self.assertEqual(plant('Chives', [3, 0], [a])['overlaps'], [0])
         self.assertEqual(plant('Chives', [5, 0], [a])['overlaps'], [])
+
+    def test_F25_zone(self):
+        self.assertEqual(zone([[0, 0], [3, 4], [0, 4]], 1)['area_m2'], 6)
+        np.testing.assert_allclose(sector([0, 0], 90, 60, 10)[37], [10, 0], atol=1e-8)
+        with self.assertRaises(ValueError):
+            zone([[0, 0], [3, 3], [0, 4], [3, 0]], 2)

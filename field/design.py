@@ -55,3 +55,32 @@ def plant(name, center, others=(), radius=None):
         raise ValueError('invalid canopy radius')
     overlap = [i for i, a in enumerate(others) if np.linalg.norm(p-a['center']) < r+a['radius']]
     return dict(name=name, layer=layer, center=p.tolist(), radius=r, overlaps=overlap)
+
+
+def zone(points, number):
+    from itertools import combinations
+    if number not in range(6) or len(points) > 128:
+        raise ValueError('invalid zone')
+    p = line(points, 3)
+    def side(a, b, c):
+        return (b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1])
+    for i, j in combinations(range(len(p)), 2):
+        if j == i+1 or (i == 0 and j == len(p)-1):
+            continue
+        a, b, c, d = p[i-1], p[i], p[j-1], p[j]
+        if (np.maximum(np.minimum(a,b), np.minimum(c,d)) > np.minimum(np.maximum(a,b), np.maximum(c,d))).any():
+            continue
+        if side(a,b,c)*side(a,b,d) <= 0 and side(c,d,a)*side(c,d,b) <= 0:
+            raise ValueError('zone intersects itself')
+    result = measure(p, True)
+    if result['area_m2'] <= 0:
+        raise ValueError('empty zone')
+    return dict(number=number, points=p.tolist(), **result)
+
+
+def sector(center, bearing, spread, radius):
+    if not 0 < spread <= 360 or not 0 < radius <= 10000 or not np.isfinite(bearing):
+        raise ValueError('invalid sector')
+    theta = np.deg2rad(bearing + np.linspace(-spread/2, spread/2, 73))
+    arc = line([center], 1)[0] + radius*np.column_stack((np.sin(theta), np.cos(theta)))
+    return np.vstack([center, arc, center]).tolist()
