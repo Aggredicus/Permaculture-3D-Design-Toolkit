@@ -84,3 +84,14 @@ def sector(center, bearing, spread, radius):
     theta = np.deg2rad(bearing + np.linspace(-spread/2, spread/2, 73))
     arc = line([center], 1)[0] + radius*np.column_stack((np.sin(theta), np.cos(theta)))
     return np.vstack([center, arc, center]).tolist()
+
+
+def irrigation(points, spacing_m, emitter_lph, supply_lph):
+    if not all(.01 <= n <= 1e6 for n in (spacing_m, emitter_lph, supply_lph)):
+        raise ValueError('invalid flow or spacing')
+    length = measure(points)['length_m']
+    if not length:
+        raise ValueError('zero length')
+    count = int(np.floor(length/spacing_m)) + 1
+    return dict(pipe_m=length, emitters=count, demand_lph=count*emitter_lph,
+                over_capacity=count*emitter_lph > supply_lph)

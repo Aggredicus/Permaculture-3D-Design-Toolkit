@@ -31,3 +31,8 @@ class Design(unittest.TestCase):
         np.testing.assert_allclose(sector([0, 0], 90, 60, 10)[37], [10, 0], atol=1e-8)
         with self.assertRaises(ValueError):
             zone([[0, 0], [3, 3], [0, 4], [3, 0]], 2)
+
+    def test_F26_flow(self):
+        line = irrigation([[0, 0], [3, 4]], .5, 2, 20)
+        self.assertEqual(line['demand_lph'], 22)
+        self.assertTrue(line['over_capacity'])
