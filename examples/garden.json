@@ -1,0 +1,14 @@
+{
+  "title": "Orchard terrace", "version": 1,
+  "interval": 1, "bearing": 225, "altitude": 30, "scale": 500, "supply": 600,
+  "operations": [
+    {"kind": "zone", "number": 1, "points": [[16,46],[44,46],[48,26],[17,22]]},
+    {"kind": "plant", "name": "Apple", "points": [[22,39]]},
+    {"kind": "plant", "name": "Apple", "points": [[32,39]]},
+    {"kind": "plant", "name": "Apple", "points": [[42,39]]},
+    {"kind": "plant", "name": "Pawpaw", "points": [[26,30]]},
+    {"kind": "plant", "name": "Pawpaw", "points": [[36,30]]},
+    {"kind": "drip", "points": [[12,40],[42,40],[42,31],[25,31]], "spacing": 0.5, "rate": 2},
+    {"kind": "swale", "points": [[17,18],[31,20],[46,19],[54,16]], "width": 4, "depth": 0.45, "bank": 0.1}
+  ]
+}
