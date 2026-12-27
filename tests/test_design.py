@@ -20,3 +20,8 @@ class Design(unittest.TestCase):
         g = Grid(np.zeros((2, 2)), 2)
         self.assertEqual(volumes(g, g.with_heights([[-2, 1], [0, np.nan]])),
                          dict(cut_m3=8, fill_m3=4, net_m3=-4, coverage_m2=12))
+
+    def test_F24_canopy(self):
+        a = plant('Apple', [0, 0])
+        self.assertEqual(plant('Chives', [3, 0], [a])['overlaps'], [0])
+        self.assertEqual(plant('Chives', [5, 0], [a])['overlaps'], [])

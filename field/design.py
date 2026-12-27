@@ -39,3 +39,19 @@ def volumes(before, after):
         raise ValueError('no common footprint')
     return dict(cut_m3=float(-d[d < 0].sum()), fill_m3=float(d[d > 0].sum()),
                 net_m3=float(d.sum()), coverage_m2=d.size*before.step**2)
+
+
+# Editable planning symbols. Radii are illustrative, not cultivar recommendations.
+PLANTS = {'Apple': (3., 'Orchard'), 'Pawpaw': (2.5, 'Understory'),
+          'Serviceberry': (2., 'Small tree'), 'Elderberry': (1.8, 'Shrub'),
+          'Blueberry': (.9, 'Shrub'), 'Comfrey': (.55, 'Herb'), 'Chives': (.2, 'Herb')}
+
+
+def plant(name, center, others=(), radius=None):
+    default, layer = PLANTS[name]
+    r = float(default if radius is None else radius)
+    p = line([center], 1)[0]
+    if not .05 <= r <= 50:
+        raise ValueError('invalid canopy radius')
+    overlap = [i for i, a in enumerate(others) if np.linalg.norm(p-a['center']) < r+a['radius']]
+    return dict(name=name, layer=layer, center=p.tolist(), radius=r, overlaps=overlap)
