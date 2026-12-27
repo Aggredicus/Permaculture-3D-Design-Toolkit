@@ -18,3 +18,10 @@ class Cloud(unittest.TestCase):
         self.assertEqual(c[0], 2)
         with self.assertRaises(ValueError):
             read_las(b[:-1])
+
+    def test_F05_controls(self):
+        a = np.vstack([np.eye(3), [1, 2, 3]])
+        b = 3*a + [500000, 4700000, 200]
+        r, t, e = fit(a[:3], b[:3])
+        np.testing.assert_allclose(a[3] @ r + t, b[3], rtol=0, atol=1e-7)
+        self.assertLess(e.max(), 1e-7)

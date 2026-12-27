@@ -26,3 +26,19 @@ def read_las(data, limit=2_000_000):
         raise ValueError('nonfinite coordinates')
     classes = np.ndarray((n,), 'u1', data, offset + (16 if fmt > 5 else 15), (size,))
     return xyz, classes & (255 if fmt > 5 else 31)
+
+
+def fit(source, target, scale=True):
+    """Least-squares proper similarity mapping local XYZ onto metric controls."""
+    a, b = np.asarray(source, float), np.asarray(target, float)
+    if a.shape != b.shape or a.ndim != 2 or a.shape[1] != 3 or len(a) < 3:
+        raise ValueError('need three paired XYZ controls')
+    x, y = a-a.mean(0), b-b.mean(0)
+    u, d, vt = np.linalg.svd(x.T @ y)
+    if d[1] <= d[0]*1e-10:
+        raise ValueError('collinear controls')
+    signs = np.array([1, 1, np.linalg.det(u @ vt)])
+    factor = (d @ signs) / (x*x).sum() if scale else 1.
+    r = factor * (u * signs) @ vt
+    t = b.mean(0) - a.mean(0) @ r
+    return r, t, np.linalg.norm(a @ r + t - b, axis=1)
