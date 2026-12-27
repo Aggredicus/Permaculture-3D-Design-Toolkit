@@ -30,3 +30,11 @@ class Cloud(unittest.TestCase):
         g = Grid(np.zeros((2, 2)))
         z = surface([[0, 0, 1], [0, 0, 9], [1, -1, 2]], g).z
         np.testing.assert_equal(z, [[9, np.nan], [np.nan, 2]])
+
+    def test_F14_classes(self):
+        g = Grid(np.zeros((7, 7)))
+        p = np.column_stack([a.ravel() for a in (*g.xy(), g.z)])
+        p[24, 2] = 6
+        labels = classify(p, g)
+        self.assertEqual(labels[24], 1)
+        self.assertEqual((labels == 2).sum(), 48)

@@ -56,3 +56,19 @@ def surface(xyz, grid):
     z = np.full(grid.z.shape, np.nan)
     np.fmax.at(z, cells(xyz, grid), np.asarray(xyz)[:, 2])
     return grid.with_heights(z)
+
+
+def classify(xyz, grid, tolerance=.25, radius=2):
+    """Progressive morphological ground candidate filter (2 ground, 1 unclassified)."""
+    from scipy.ndimage import grey_opening, distance_transform_edt
+    if not (0 < tolerance < 20 and 1 <= radius <= 32 and len(xyz)):
+        raise ValueError('invalid filter settings')
+    idx = cells(xyz, grid)
+    z = np.asarray(xyz)[:, 2]
+    low = np.full(grid.z.shape, np.inf)
+    np.minimum.at(low, idx, z)
+    nearest = distance_transform_edt(~np.isfinite(low), return_distances=False, return_indices=True)
+    floor = low[tuple(nearest)]
+    for r in sorted({1, radius}):
+        floor = grey_opening(floor, size=(2*r+1,)*2, mode='nearest')
+    return np.where(z <= floor[idx]+tolerance, 2, 1)
